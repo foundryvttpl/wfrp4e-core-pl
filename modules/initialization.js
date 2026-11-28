@@ -14,42 +14,129 @@ Hooks.on("init", () => {
     }
 });
 
+function optionalInitPacks(module) {
+    if (game.wfrp4eCorePl?.contentLifecycle?.optionalPacksFor) {
+        return game.wfrp4eCorePl.contentLifecycle.optionalPacksFor(module);
+    }
+    if (!module?.id || !game.packs) return [];
+    const declared = new Set(module.flags?.initializationPacks ?? []);
+    return Array.from(game.packs).filter(pack =>
+        (pack.metadata?.packageName ?? pack.collection?.split(".")[0]) === module.id
+        && ["Actor", "Macro"].includes(pack.documentName)
+        && !declared.has(pack.collection)
+    );
+}
+
+const initializingModuleContent = new Set();
 WarhammerModuleInitializationV2.initialize = async function (ev, target) {
     let key = target.closest("[data-module]").dataset.module;
     let module = game.modules.get(key);
-    const moduleTitle = premiumModuleTitle(key, module.title);
-    let dialogContent = game.i18n.format("WH.Initializer.DialogContent", {title : moduleTitle, description : module.description});
-    const packLines = await Promise.all(module.flags.initializationPacks.map(async p =>
-    {
-        let pack = game.packs.get(p);
-        if (!pack) {
-            return `<li>${p}: ${game.i18n.localize("WH.Initializer.Tooltips.NotInstalled")}</li>`;
-        }
-        await pack.getIndex();
-        return `<li>${pack.metadata.type}: ${pack.index.size} </li>`;
-    }));
-    const authors = Array.from(module.authors || []);
-    const authorNames = authors.slice(0, Math.max(authors.length - 1, 0)).map(i => i.name).join(", ");
-    dialogContent += `
-    <ul>
-    ${packLines.join("")}
-    </ul>
-    <hr>
-    ${systemConfig().copyrightText.replace("@AUTHORS@", authorNames)}
-    `;
-    if (await foundry.applications.api.DialogV2.confirm({window: {title : `${game.i18n.localize("WH.Initialize")} ${moduleTitle}`}, content : dialogContent, classes : ["initialization"]}))
-    {
-        try {
-            const completed = await new WarhammerModuleContentHandler(module).initialize();
-            if (completed) {
-                await game.settings.set(key, "initialized", true);
-                ui.notifications.info(`${moduleTitle}: ${game.i18n.localize("WH.Initialization.Complete")}`);
+    if (!module || !game.user?.isGM || initializingModuleContent.has(key)) return false;
+    initializingModuleContent.add(key);
+    try {
+        const moduleTitle = premiumModuleTitle(key, module.title);
+        let dialogContent = game.i18n.format("WH.Initializer.DialogContent", {title : moduleTitle, description : module.description});
+        const initPacks = module.flags?.initializationPacks ?? [];
+        const packLines = await Promise.all(initPacks.map(async p =>
+        {
+            let pack = game.packs.get(p);
+            if (!pack) {
+                return `<li>${p}: ${game.i18n.localize("WH.Initializer.Tooltips.NotInstalled")}</li>`;
             }
+            await pack.getIndex();
+            return `<li>${pack.metadata.type}: ${pack.index.size} </li>`;
+        }));
+        const optionalPacks = optionalInitPacks(module);
+        const authors = Array.from(module.authors || []);
+        const authorNames = authors.slice(0, Math.max(authors.length - 1, 0)).map(i => i.name).join(", ");
+        dialogContent += `
+        <ul>
+        ${packLines.join("")}
+        </ul>`;
+        const showOptionalPrompt = game.i18n?.lang === "pl"
+            && optionalPacks.length > 0
+            && typeof foundry.applications.api.DialogV2?.wait === "function";
+        if (showOptionalPrompt) {
+            const optTypeLabels = {Actor: "Aktorzy", Macro: "Makra"};
+            const optionalLines = await Promise.all(optionalPacks.map(async pack => {
+                await pack.getIndex();
+                const typeLabel = optTypeLabels[pack.documentName] ?? pack.metadata?.type ?? pack.documentName;
+                return `<li>${typeLabel}: ${pack.index.size}</li>`;
+            }));
+            dialogContent += `
+        <hr>
+        <p><strong>Opcjonalne kompendia (spoza domyślnej inicjalizacji):</strong></p>
+        <ul>${optionalLines.join("")}</ul>
+        <label style="display:flex;align-items:center;gap:0.4rem">
+            <input type="checkbox" name="wfrp4e-include-optional">
+            Importuj od razu do świata (to nie jest opcja domyślna)
+        </label>
+        <p class="hint">Domyślnie pozostają w Kompendiach do importu na żądanie; aktorzy wymagani przez tokeny na scenach tego modułu zostaną pobrani automatycznie.</p>`;
         }
-        catch(error) {
-            console.error(`Could not initialize ${module.title}`, error);
-            ui.notifications.error(`${moduleTitle}: inicjalizacja nie powiodła się. Szczegóły w konsoli.`);
+        dialogContent += `
+        <hr>
+        ${systemConfig().copyrightText.replace("@AUTHORS@", authorNames)}
+        `;
+        let confirmed = false;
+        let includeOptional = false;
+        if (showOptionalPrompt) {
+            const yesLabel = game.i18n.localize("Yes");
+            const noLabel = game.i18n.localize("No");
+            const choice = await foundry.applications.api.DialogV2.wait({
+                window: {title: `${game.i18n.localize("WH.Initialize")} ${moduleTitle}`},
+                content: dialogContent,
+                classes: ["initialization"],
+                rejectClose: false,
+                buttons: [
+                    {
+                        action: "yes",
+                        icon: "fa-solid fa-check",
+                        label: yesLabel && yesLabel !== "Yes" ? yesLabel : "Tak",
+                        default: true,
+                        callback: (_event, _button, dialog) => ({
+                            confirmed: true,
+                            includeOptional: Boolean(dialog?.element?.querySelector?.('input[name="wfrp4e-include-optional"]')?.checked)
+                        })
+                    },
+                    {
+                        action: "no",
+                        icon: "fa-solid fa-times",
+                        label: noLabel && noLabel !== "No" ? noLabel : "Anuluj",
+                        callback: () => null
+                    }
+                ]
+            });
+            confirmed = Boolean(choice?.confirmed);
+            includeOptional = Boolean(choice?.includeOptional);
+        } else {
+            confirmed = await foundry.applications.api.DialogV2.confirm({
+                window: {title: `${game.i18n.localize("WH.Initialize")} ${moduleTitle}`},
+                content: dialogContent,
+                classes: ["initialization"]
+            });
         }
+        if (confirmed)
+        {
+            const handler = new WarhammerModuleContentHandler(module);
+            const completed = await (includeOptional ? handler.initialize({includeOptional: true}) : handler.initialize());
+            if (completed) {
+                if (!game.settings.get(key, "initialized")) {
+                    await game.settings.set(key, "initialized", true);
+                }
+                ui.notifications.info(`${moduleTitle}: ${game.i18n.localize("WH.Initialization.Complete")}`);
+                if (this.rendered) await this.render();
+            }
+            return completed;
+        }
+        return false;
+    }
+    catch(error) {
+        console.error(`Could not initialize ${module.title}`, error);
+        ui.notifications.error(`${premiumModuleTitle(key, module.title)}: inicjalizacja nie powiodła się. Szczegóły w konsoli.`);
+        return false;
+    }
+    finally {
+        initializingModuleContent.delete(key);
     }
 }
 WarhammerModuleInitializationV2.DEFAULT_OPTIONS.actions.initialize = WarhammerModuleInitializationV2.initialize;
@@ -730,7 +817,7 @@ if (!WarhammerModuleContentHandler.prototype._wfrp4eCorePlFolderTranslation) {
                     color: ENEMY_WITHIN_FOLDER_COLOR,
                     flags: {"warhammer-lib": {campaign: "enemy-within"}},
                 }]);
-            } else if (campaignFolder.color !== ENEMY_WITHIN_FOLDER_COLOR) {
+            } else if ((campaignFolder.color?.css ?? campaignFolder.color ?? null) !== ENEMY_WITHIN_FOLDER_COLOR) {
                 await campaignFolder.update({ color: ENEMY_WITHIN_FOLDER_COLOR });
             }
             campaignFolderId = campaignFolder.id;
@@ -1065,6 +1152,8 @@ async function synchronizeSceneEmbeddedDocuments(scene, incomingScene) {
 
 async function organizeEnemyWithinFolders() {
     if (!game.user?.isGM) return;
+    const ewModules = game.wfrp4eCorePl?.contentOrganization?.enemyWithinModules ?? ENEMY_WITHIN_MODULES;
+    const ewColor = game.wfrp4eCorePl?.contentOrganization?.enemyWithinColor ?? ENEMY_WITHIN_FOLDER_COLOR;
     const campaignName = game.i18n?.lang === "pl" ? "Wewnętrzny Wróg" : "The Enemy Within";
     const folders = worldFolders();
     const types = ["Actor", "JournalEntry", "Scene", "RollTable", "Item"];
@@ -1073,7 +1162,7 @@ async function organizeEnemyWithinFolders() {
         const typeFolders = Array.from(folders).filter(f => f.type === type);
         const ewFolders = typeFolders.filter(f => {
             const src = folderSource(f);
-            return ENEMY_WITHIN_MODULES.has(src);
+            return ewModules.has(src);
         });
         if (!ewFolders.length) continue;
 
@@ -1086,11 +1175,11 @@ async function organizeEnemyWithinFolders() {
                 name: campaignName,
                 type,
                 folder: null,
-                color: ENEMY_WITHIN_FOLDER_COLOR,
+                color: ewColor,
                 flags: {"warhammer-lib": {campaign: "enemy-within"}},
             }]);
-        } else if (campaignFolder.color !== ENEMY_WITHIN_FOLDER_COLOR) {
-            await campaignFolder.update({ color: ENEMY_WITHIN_FOLDER_COLOR });
+        } else if ((campaignFolder.color?.css ?? campaignFolder.color ?? null) !== ewColor) {
+            await campaignFolder.update({ color: ewColor });
         }
 
         for (const f of ewFolders) {
@@ -1108,33 +1197,10 @@ async function organizeEnemyWithinFolders() {
 
 // Polskie tytuły kafelków w oknie inicjalizacji (system bierze je z
 // WFRP4E.premiumModules, którego nie nadpisujemy, bo służy też do etykiet źródeł).
-// Moduły bez polskiego tłumaczenia celowo zostają z nazwą angielską.
-const PREMIUM_MODULE_TITLES_PL = {
-    "wfrp4e-core": "Podręcznik Podstawowy",
-    "wfrp4e-starter-set": "Zestaw Startowy",
-    "wfrp4e-rnhd": "Ciężkie Dnie i Niespokojne Noce",
-    "wfrp4e-eis": "Wróg w Cieniach",
-    "wfrp4e-ua1": "Przygody w Ubersreiku I",
-    "wfrp4e-dotr": "Śmierć na rzece Reik",
-    "wfrp4e-middenheim": "Middenheim: Miasto Białego Wilka",
-    "wfrp4e-archives1": "Archiwa Imperium Tom I",
-    "wfrp4e-pbtt": "Szara Eminencja",
-    "wfrp4e-altdorf": "Altdorf: Korona Imperium",
-    "wfrp4e-ua2": "Przygody w Ubersreiku II",
-    "wfrp4e-owb1": "Pakiet Starego Świata I",
-    "wfrp4e-horned-rat": "Rogaty Szczur",
-    "wfrp4e-empire-ruins": "Imperium w Ruinie",
-    "wfrp4e-archives2": "Archiwa Imperium Tom II",
-    "wfrp4e-up-in-arms": "Pod Bronią",
-    "wfrp4e-wom": "Wiatry Magii",
-    "wfrp4e-zoo": "Imperialny Zwierzyniec",
-    "wfrp4e-salzenmund": "Salzenmund: Miasto Soli i Srebra",
-    "wfrp4e-lustria": "Lustria",
-};
-
+// Wspólny rejestr tytułów i grup utrzymuje content-organization.js.
 function premiumModuleTitle(key, fallback) {
     if (game.i18n?.lang !== "pl") return fallback;
-    return PREMIUM_MODULE_TITLES_PL[key] ?? fallback;
+    return game.wfrp4eCorePl?.contentOrganization?.titleFor?.(key, fallback) ?? fallback;
 }
 
 const prepareInitializationContext = WarhammerModuleInitializationV2.prototype._prepareContext;

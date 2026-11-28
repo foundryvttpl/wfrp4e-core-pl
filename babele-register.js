@@ -1,3 +1,4 @@
+import "./modules/namespace-compatibility.js";
 import "./modules/content-lifecycle.js";
 import {registerLegacyActorItemsConverter} from "./modules/legacy-actor-items-converter.js";
 import "./modules/bulk-content-update.js";
@@ -239,17 +240,6 @@ Hooks.once("babele.init", (babele) => {
 			return Object.values(collection || {});
 		};
 		const itemId = item => item?._id ?? item?.id;
-		const isMeleeSkill = (item, name) => item?.type === "skill"
-			&& item?.name === name
-			&& foundry.utils.getProperty(item, "system.characteristic.value") === "ws"
-			&& foundry.utils.getProperty(item, "system.grouped.value") === "isSpec";
-		const removeItemsById = (collection, ids) => {
-			if (Array.isArray(collection)) return collection.filter(item => !ids.has(itemId(item)));
-			if (collection && collection.constructor === Object) {
-				return Object.fromEntries(Object.entries(collection).filter(([key, item]) => !ids.has(itemId(item) ?? key)));
-			}
-			return collection;
-		};
 
 		Hooks.on("babele.translateDocumentData", context => {
 			if (context.metadata?.type === "Item") {
@@ -467,9 +457,7 @@ if (context.metadata.type === "Item" && context.metadata.id !== "wfrp4e-core.ite
 					context.translated.background.src = resolveModuleAssetPath(context.translation.image);
 				}
 			}
-// QA proposal only. Insert inside the existing Scene branch of
-// babele.translateDocumentData, after the image/Level compatibility block.
-// Scope comes from Babele's actual pack metadata plus document type and ID.
+			// Scope comes from Babele's actual pack metadata plus document type and ID.
 if (context.metadata.id === "wfrp4e-middenheim.scenes"
     && context.translation?.id === context.source?._id) {
     if (typeof context.translation.level_name === "string") {
@@ -614,7 +602,8 @@ if (context.metadata.id === "wfrp4e-middenheim.scenes"
 					if (translation) {
 						return foundry.utils.mergeObject(
 							data,
-							foundry.utils.mergeObject(translation, { translated: true }),
+							{ ...translation, translated: true },
+							{ inplace: false },
 						);
 					}
 				}
@@ -635,7 +624,8 @@ if (context.metadata.id === "wfrp4e-middenheim.scenes"
 					if (translation) {
 						return foundry.utils.mergeObject(
 							data,
-							foundry.utils.mergeObject(translation, { translated: true }),
+							{ ...translation, translated: true },
+							{ inplace: false },
 						);
 					}
 				}

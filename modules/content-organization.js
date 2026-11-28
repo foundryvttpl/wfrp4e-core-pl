@@ -1,4 +1,5 @@
-// Shared classification for world folders and compendiums; the initializer stays flat.
+// Shared classification and Polish titles for world folders, compendiums and
+// initializer UI; the initializer stays a flat tile grid without category groups.
 const MODULE_ID = import.meta.url.match(/modules\/([^/]+)/)?.[1] ?? "wfrp4e-core-pl";
 const GROUPS = [
     {id: "basic", name: "01. Podstawowe", color: "#40566d"},
@@ -7,7 +8,44 @@ const GROUPS = [
     {id: "places", name: "04. Miasta i krainy", color: "#386449"},
     {id: "enemy-within", name: "05. Wewnętrzny Wróg", color: "#38005e"}
 ];
-const ENEMY = ["wfrp4e-eis", "wfrp4e-dotr", "wfrp4e-pbtt", "wfrp4e-horned-rat", "wfrp4e-empire-ruins"];
+const BOOKS = Object.freeze({
+    "wfrp4e": {group: "basic"},
+    "wfrp4e-core": {group: "basic", titlePl: "Podręcznik Podstawowy"},
+    "wfrp4e-starter-set": {group: "basic", titlePl: "Zestaw Startowy"},
+    "wfrp4e-gm-toolkit": {group: "basic"},
+    "wfrp4e-rnhd": {group: "adventures", titlePl: "Ciężkie Dnie i Niespokojne Noce"},
+    "wfrp4e-ua1": {group: "adventures", titlePl: "Przygody w Ubersreiku I"},
+    "wfrp4e-ua2": {group: "adventures", titlePl: "Przygody w Ubersreiku II"},
+    "wfrp4e-ua3": {group: "adventures"},
+    "wfrp4e-archives1": {group: "supplements", titlePl: "Archiwa Imperium Tom I"},
+    "wfrp4e-archives2": {group: "supplements", titlePl: "Archiwa Imperium Tom II"},
+    "wfrp4e-archives3": {group: "supplements"},
+    "wfrp4e-up-in-arms": {group: "supplements", titlePl: "Pod Bronią"},
+    "wfrp4e-wom": {group: "supplements", titlePl: "Wiatry Magii"},
+    "wfrp4e-zoo": {group: "supplements", titlePl: "Imperialny Zwierzyniec"},
+    "wfrp4e-owb1": {group: "supplements", titlePl: "Pakiet Starego Świata I"},
+    "wfrp4e-altdorf": {group: "places", titlePl: "Altdorf: Korona Imperium"},
+    "wfrp4e-middenheim": {group: "places", titlePl: "Middenheim: Miasto Białego Wilka"},
+    "wfrp4e-salzenmund": {group: "places", titlePl: "Salzenmund: Miasto Soli i Srebra"},
+    "wfrp4e-lustria": {group: "places", titlePl: "Lustria"},
+    "wfrp4e-soc": {group: "places"},
+    "wfrp4e-owb3": {group: "places"},
+    "wfrp4e-eis": {group: "enemy-within", enemyWithinOrder: 1, titlePl: "Wróg w Cieniach"},
+    "wfrp4e-dotr": {group: "enemy-within", enemyWithinOrder: 2, titlePl: "Śmierć na rzece Reik"},
+    "wfrp4e-pbtt": {group: "enemy-within", enemyWithinOrder: 3, titlePl: "Szara Eminencja"},
+    "wfrp4e-horned-rat": {group: "enemy-within", enemyWithinOrder: 4, titlePl: "Rogaty Szczur"},
+    "wfrp4e-empire-ruins": {group: "enemy-within", enemyWithinOrder: 5, titlePl: "Imperium w Ruinie"},
+    "wfrp4e-eis-maps": {group: "enemy-within"},
+    "wfrp4e-dotr-maps": {group: "enemy-within"}
+});
+const ENEMY = Object.entries(BOOKS)
+    .filter(([, meta]) => Number.isFinite(meta.enemyWithinOrder))
+    .sort((a, b) => a[1].enemyWithinOrder - b[1].enemyWithinOrder)
+    .map(([id]) => id);
+const ENEMY_WITHIN_MODULES = new Set(Object.entries(BOOKS)
+    .filter(([, meta]) => meta.group === "enemy-within")
+    .map(([id]) => id));
+const ENEMY_WITHIN_COLOR = GROUPS.find(group => group.id === "enemy-within").color;
 // Keep Adventure as a separate level. Skaven is a sibling of Introduction,
 // allowing category/book/adventure/chapter to remain within four levels.
 const SOURCE_FOLDER_LAYOUTS = {
@@ -15,13 +53,8 @@ const SOURCE_FOLDER_LAYOUTS = {
         dbonrSBd687KHcXe: {folder: '1CvASy6WGnzN0ssY', sort: 100001}
     }
 };
-const MODULE_GROUPS = Object.fromEntries([
-    ...["wfrp4e", "wfrp4e-core", "wfrp4e-starter-set", "wfrp4e-gm-toolkit"].map(id => [id, "basic"]),
-    ...["wfrp4e-rnhd", "wfrp4e-ua1", "wfrp4e-ua2", "wfrp4e-ua3"].map(id => [id, "adventures"]),
-    ...["wfrp4e-altdorf", "wfrp4e-middenheim", "wfrp4e-salzenmund", "wfrp4e-lustria", "wfrp4e-soc", "wfrp4e-owb3"].map(id => [id, "places"]),
-    ...ENEMY.map(id => [id, "enemy-within"]),
-    ...["wfrp4e-eis-maps", "wfrp4e-dotr-maps"].map(id => [id, "enemy-within"])
-]);
+const MODULE_GROUPS = Object.fromEntries(Object.entries(BOOKS).map(([id, meta]) => [id, meta.group]));
+const titleFor = (moduleId, fallback = null) => (enabled() ? BOOKS[moduleId]?.titlePl : null) ?? fallback;
 const parentId = folder => folder?.folder?.id ?? folder?.folder ?? folder?._source?.folder ?? null;
 const values = collection => Array.from(collection ?? []);
 const flags = folder => folder?.flags?.["warhammer-lib"] ?? {};
@@ -206,6 +239,7 @@ async function categoryFolder(moduleId, type) {
 }
 const catalogs = new Map();
 async function folderCatalog(moduleId) {
+    if (!moduleId || moduleId === "wfrp4e") return {};
     if (!catalogs.has(moduleId)) catalogs.set(moduleId, (async () => {
         try {
             const response = await fetch(`modules/${MODULE_ID}/compendium/${moduleId}._packs-folders.json`);
@@ -215,10 +249,11 @@ async function folderCatalog(moduleId) {
     return catalogs.get(moduleId);
 }
 async function moduleName(moduleId) {
+    if (moduleId === "wfrp4e") return "Zasoby systemu";
     const module = game.modules.get(moduleId);
     const original = module?.flags?.folder?.name ?? module?.title?.replace(/^WFRP4e\s*[-–]\s*/u, "") ?? moduleId;
     const entries = await folderCatalog(moduleId);
-    return moduleId === "wfrp4e" ? "Zasoby systemu" : entries[original] ?? original;
+    return entries[original] ?? original;
 }
 function inheritedModule(folder) {
     const seen = new Set();
@@ -398,7 +433,9 @@ async function organize({moduleIds = null, managed = false} = {}) {
     try {return await current.promise;} finally {if (organizing === current) organizing = null;}
 }
 const organizationApi = {
-    groups: GROUPS, category, isModuleRoot: isRoot, folderLayout,
+    groups: GROUPS, books: BOOKS, enemyWithinModules: ENEMY_WITHIN_MODULES,
+    enemyWithinColor: ENEMY_WITHIN_COLOR, titleFor,
+    category, isModuleRoot: isRoot, folderLayout,
     parentFor: async (moduleId, type) => (await categoryFolder(moduleId, type))?.id ?? null,
     organize, organizeWorldFolders, withFolderWrites, chooseRoot, mergeModuleRoot, duplicateRoots, consolidate
 };

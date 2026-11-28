@@ -318,12 +318,55 @@ Hooks.on("preCreateChatMessage", message => {
 	}
 });
 
+// TestWFRP.formatBreakdown (wfrp4e 10.x) appends the Modifier line twice and
+// hardcodes "(Base)", "SL Evaluated with …" and the auto-filled Advantage
+// tooltip source ("Advantage", passed to DialogTooltips.finish as a literal).
+function removeDuplicateModifierLine(html, modifier) {
+	if (!modifier) return html;
+	const formatted = foundry.applications.handlebars.numberFormat(modifier, {hash: {sign: true}});
+	const line = `<p><strong>${game.i18n.localize("Modifier")}</strong>: ${formatted}</p>`;
+	const first = html.indexOf(line);
+	if (first < 0) return html;
+	const second = html.indexOf(line, first + line.length);
+	return second < 0 ? html : html.slice(0, second) + html.slice(second + line.length);
+}
+
+export function localizeBreakdownText(html, breakdown) {
+	if (typeof html !== "string" || !isPolishWfrp()) return html;
+	let output = removeDuplicateModifierLine(html, breakdown?.modifier);
+	output = output.replace(/(<p><strong>[^<]*<\/strong>: -?\d+) \(Base\)/, `$1 (${game.i18n.localize("BREAKDOWN.Base")})`);
+	output = output.replace(/<p>SL Evaluated with (Fast SL|Degrees of Success)<\/p>/, (_match, method) => `<p>${game.i18n.localize("CHAT.SLEvaluatedWith")} ${game.i18n.localize(method === "Fast SL" ? "CHAT.FastSL" : "CHAT.DegreesOfSuccess")}</p>`);
+	output = output.replace(/&#8226; Advantage \(/g, `&#8226; ${game.i18n.localize("Advantage")} (`);
+	return output;
+}
+
+function installBreakdownLocalization() {
+	const classes = [game.wfrp4e?.rolls?.TestWFRP, game.wfrp4e?.rolls5e?.TestWFRP5e];
+	for (const TestClass of classes) {
+		const proto = TestClass?.prototype;
+		if (!proto || typeof proto.formatBreakdown !== "function" || Object.hasOwn(proto, PATCH_MARK)) continue;
+		const original = proto.formatBreakdown;
+		proto.formatBreakdown = function(...args) {
+			const formatted = original.apply(this, args);
+			// wfrp4e 10.1 returns {test, damage}; older versions returned the test HTML.
+			if (formatted && typeof formatted === "object" && typeof formatted.test === "string") {
+				formatted.test = localizeBreakdownText(formatted.test, this.result?.breakdown);
+				return formatted;
+			}
+			return localizeBreakdownText(formatted, this.result?.breakdown);
+		};
+		Object.defineProperty(proto, PATCH_MARK, {value: true});
+	}
+}
+
 Hooks.once("init", () => queueMicrotask(() => {
 	installValueDialogText();
 	installDialogLocalization();
 }));
 Hooks.once("setup", installNotificationLocalization);
+Hooks.once("setup", installBreakdownLocalization);
 Hooks.once("ready", () => {
+	installBreakdownLocalization();
 	installNotificationLocalization();
 	installValueDialogText();
 	installDialogLocalization();

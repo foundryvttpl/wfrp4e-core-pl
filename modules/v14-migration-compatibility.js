@@ -56,7 +56,7 @@ export function installMigrationCompatibility() {
     migration[PATCH] = true;
 }
 
-Hooks.once('init', installMigrationCompatibility);
-Hooks.once('ready', installMigrationCompatibility);
-Hooks.once('init', installSourceEquipmentCompatibility);
-Hooks.once('ready', installSourceEquipmentCompatibility);
+for (const event of ['init', 'i18nInit', 'setup', 'ready']) {
+    Hooks.once(event, installMigrationCompatibility);
+    Hooks.once(event, installSourceEquipmentCompatibility);
+}

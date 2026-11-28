@@ -29621,7 +29621,7 @@
     },
     "Pouch": {
       "id": "mCvZAj5F6hfUZhzR",
-      "name": "Sakwa",
+      "name": "Sakiewka",
       "description": "<p></p>",
       "sourceId": "Compendium.wfrp4e-core.items.Item.mCvZAj5F6hfUZhzR"
     },
@@ -29849,8 +29849,8 @@
     },
     "Scroll Case": {
       "id": "sgJL9NtVEZZvgkys",
-      "name": "Tuba na Zwoje",
-      "description": "<p>Liczy się jako założony, kiedy jest np. noszony na ramieniu. Pojemność: 4,5 litra płynu.</p>",
+      "name": "Tuba na zwoje",
+      "description": "<p></p>",
       "sourceId": "Compendium.wfrp4e-core.items.Item.sgJL9NtVEZZvgkys"
     },
     "Shield": {
@@ -29910,7 +29910,7 @@
     "Sling Bag": {
       "id": "bImtd1QDrQWp53Ua",
       "name": "Torba na ramię",
-      "description": "<p>Liczy się jako założony, kiedy jest np. noszony na ramieniu. Pojemność: 4,5 litra płynu.</p>",
+      "description": "<p>Przewieszona przez ramię liczy się jako „noszona na sobie”.</p>",
       "sourceId": "Compendium.wfrp4e-core.items.Item.bImtd1QDrQWp53Ua"
     },
     "Small shot and Powder": {
@@ -30127,7 +30127,7 @@
     "Waterskin": {
       "id": "hG90GkelSekqH7i8",
       "name": "Bukłak",
-      "description": "<p>Liczy się jako założony, kiedy jest np. noszony na ramieniu. Pojemność: 4,5 litra płynu.</p>",
+      "description": "<p>Pojemność: 4,5 litra płynu.</p>",
       "sourceId": "Compendium.wfrp4e-core.items.Item.hG90GkelSekqH7i8"
     },
     "Weirdroot": {
