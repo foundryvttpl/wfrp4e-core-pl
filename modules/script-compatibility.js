@@ -1255,12 +1255,65 @@ function collectionValues(collection) {
 	return collection;
 }
 
+// Bilingual scripts call equivalent() during every prepareData, mostly for
+// values that do not match (e.g. item.type "trapping" vs "weapon"). Scanning
+// every world document and compendium index per miss made one NPC take
+// seconds to prepare, so the aliases are indexed once and invalidated whenever
+// documents change.
+let documentAliasIndex = null;
+const documentPairCache = new Map();
+
+export function invalidateDocumentAliasIndex() {
+	documentAliasIndex = null;
+	documentPairCache.clear();
+}
+
+function buildDocumentAliasIndex(names) {
+	const index = new Map();
+	let documentId = 0;
+	for (const collection of documentCollections()) {
+		for (const document of collection) {
+			const id = documentId++;
+			for (const alias of new Set(names.aliases(document))) {
+				if (typeof alias !== "string") continue;
+				let documents = index.get(alias);
+				if (!documents) index.set(alias, documents = new Set());
+				documents.add(id);
+			}
+		}
+	}
+	return index;
+}
+
 function documentEquivalence(left, right) {
 	const names = globalThis.game?.wfrp4eCorePl?.names;
-	if (!names || typeof left !== "string" || typeof right !== "string") {
+	if (!names || typeof names.aliases !== "function" || typeof left !== "string" || typeof right !== "string") {
 		return false;
 	}
+	const pair = left < right ? left + "\u0000" + right : right + "\u0000" + left;
+	const cached = documentPairCache.get(pair);
+	if (cached !== undefined) return cached;
 
+	documentAliasIndex ??= buildDocumentAliasIndex(names);
+	const leftDocuments = documentAliasIndex.get(left);
+	const rightDocuments = documentAliasIndex.get(right);
+	let result = false;
+	if (leftDocuments && rightDocuments) {
+		const [smaller, larger] = leftDocuments.size <= rightDocuments.size
+			? [leftDocuments, rightDocuments]
+			: [rightDocuments, leftDocuments];
+		for (const id of smaller) {
+			if (larger.has(id)) {
+				result = true;
+				break;
+			}
+		}
+	}
+	documentPairCache.set(pair, result);
+	return result;
+}
+
+function documentCollections() {
 	const worldItems = Array.from(collectionValues(globalThis.game?.items));
 	const collections = [worldItems];
 	for (const item of worldItems) {
@@ -1276,16 +1329,7 @@ function documentEquivalence(left, right) {
 			collections.push(collectionValues(item.effects));
 		}
 	}
-
-	for (const collection of collections) {
-		for (const document of collection) {
-			const aliases = names.aliases(document);
-			if (aliases.includes(left) && aliases.includes(right)) {
-				return true;
-			}
-		}
-	}
-	return false;
+	return collections;
 }
 
 export function equivalent(left, right, scriptId) {
@@ -1682,18 +1726,38 @@ export function installScriptCompatibility() {
 	staticTranslationPairs();
 	prepareTranslationPairs(sourceScripts, translations);
 
+	// Inline (embedded) scripts run on every prepareData. Index the system
+	// sources once instead of normalizing all ~2100 scripts per call; rebuild
+	// only when another package merges more effect scripts later.
+	const normalizeInline = code => code.replace(/\r\n/g, "\n").trim();
+	let inlineIndex = null;
+	let inlineIndexedCount = -1;
+	const inlineLookup = new Map();
+	const inlineScriptId = reference => {
+		const count = Object.keys(sourceScripts).length;
+		if (!inlineIndex || count !== inlineIndexedCount) {
+			inlineIndex = new Map();
+			for (const [srcId, srcCode] of Object.entries(sourceScripts)) {
+				if (!srcCode) continue;
+				const key = normalizeInline(srcCode);
+				if (!inlineIndex.has(key)) inlineIndex.set(key, srcId);
+			}
+			inlineIndexedCount = count;
+			inlineLookup.clear();
+		}
+		if (!inlineLookup.has(reference)) inlineLookup.set(reference, inlineIndex.get(normalizeInline(reference)) ?? null);
+		return inlineLookup.get(reference);
+	};
+
 	const originalHandleScriptId = ScriptClass.prototype._handleScriptId;
 	ScriptClass.prototype._handleScriptId = function (reference) {
 		let source = originalHandleScriptId.call(this, reference);
 		let id = Array.from(String(reference).matchAll(/\[Script\.([a-zA-Z0-9]{16})\]/g))[0]?.[1];
 		if (!id && typeof reference === "string" && reference.length > 20) {
-			const refTrim = reference.replace(/\r\n/g, "\n").trim();
-			for (const [srcId, srcCode] of Object.entries(sourceScripts)) {
-				if (srcCode && srcCode.replace(/\r\n/g, "\n").trim() === refTrim) {
-					id = srcId;
-					source = srcCode;
-					break;
-				}
+			const inlineId = inlineScriptId(reference);
+			if (inlineId) {
+				id = inlineId;
+				source = sourceScripts[inlineId];
 			}
 			if (!id) {
 				if (reference.includes("yCgH3N9AurIiAv0i") || (reference.includes("ItemDialog") && reference.includes("taste") && (reference.includes("Choose Sense") || reference.includes("Wybierz Zmysł")))) {
@@ -1712,11 +1776,14 @@ export function installScriptCompatibility() {
 
 		const polish = game.i18n?.lang === "pl" || game.i18n?.lang?.startsWith("pl-");
 		const translation = translations[id];
-		const cacheKey = id + "\u0000" + polish + "\u0000" + source + "\u0000" + translation;
-		if (!effectiveScriptCache.has(cacheKey)) {
-			effectiveScriptCache.set(cacheKey, resolveScript(id, source || translations[id], translation, {polish}));
+		const cacheKey = id + "\u0000" + polish;
+		const cached = effectiveScriptCache.get(cacheKey);
+		if (cached && cached.source === source && cached.translation === translation) {
+			return cached.code;
 		}
-		return effectiveScriptCache.get(cacheKey);
+		const code = resolveScript(id, source || translations[id], translation, {polish});
+		effectiveScriptCache.set(cacheKey, {source, translation, code});
+		return code;
 	};
 
 	Object.defineProperty(ScriptClass.prototype, PATCH_MARK, {value: true});
@@ -1749,4 +1816,17 @@ if (globalThis.Hooks) {
 	Hooks.once("i18nInit", installScriptCompatibility);
 	Hooks.once("setup", installScriptCompatibility);
 	Hooks.once("ready", installScriptCompatibility);
+
+	// Document aliases depend on name, flags and source provenance only.
+	const aliasChanged = changes => !!changes && ("name" in changes || "flags" in changes || "_stats" in changes);
+	for (const type of ["Item", "Actor", "ActiveEffect"]) {
+		Hooks.on("create" + type, invalidateDocumentAliasIndex);
+		Hooks.on("delete" + type, invalidateDocumentAliasIndex);
+		Hooks.on("update" + type, (_document, changes) => {
+			if (aliasChanged(changes)) invalidateDocumentAliasIndex();
+		});
+	}
+	Hooks.on("setup", invalidateDocumentAliasIndex);
+	Hooks.on("ready", invalidateDocumentAliasIndex);
+	Hooks.on("babele.ready", invalidateDocumentAliasIndex);
 }

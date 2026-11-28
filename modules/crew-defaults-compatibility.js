@@ -23,34 +23,38 @@ export async function withCrewDefaultsPrompt(task) {
     }
 }
 
+const localize = key => game.i18n?.localize?.(key) ?? key;
+
 function isCrewQuestion(content) {
     if (typeof content !== 'string') return false;
     const plain = content.replace(/<[^>]*>/g, '').trim();
     return [
         'Add default Crew Tests and Crew Roles?',
         'DIALOG.AddRolesAndTestsContent',
-        game.i18n.localize('DIALOG.AddRolesAndTestsContent')
+        localize('DIALOG.AddRolesAndTestsContent')
     ].includes(plain);
 }
 
 function installCrewDefaultsCompatibility() {
-    const Dialog = foundry.applications.api.DialogV2;
-    if (!Dialog[PATCH]) {
+    const Dialog = globalThis.foundry?.applications?.api?.DialogV2;
+    if (Dialog?.confirm && !Dialog[PATCH]) {
         const original = Dialog.confirm;
         Dialog.confirm = function(config = {}, ...args) {
-            if (game.i18n?.lang !== 'pl' || !isCrewQuestion(config.content)) {
+            const cfg = config ?? {};
+            if (game.i18n?.lang !== 'pl' || !isCrewQuestion(cfg.content)) {
                 return original.call(this, config, ...args);
             }
             if (game.wfrp4eCorePl?.contentLifecycle?.strictActorImport) return Promise.resolve(false);
             const batch = currentBatch;
+            const title = localize('DIALOG.AddRolesAndTestsTitle');
             const localized = {
-                ...config,
-                title: game.i18n.localize('DIALOG.AddRolesAndTestsTitle'),
-                window: {...config.window, title: game.i18n.localize('DIALOG.AddRolesAndTestsTitle')},
-                content: `<p>${game.i18n.localize(batch
+                ...cfg,
+                title,
+                window: {...cfg.window, title},
+                content: `<p>${localize(batch
                     ? 'WH.Initializer.CrewDefaultsBatch' : 'DIALOG.AddRolesAndTestsContent')}</p>`,
-                yes: {...config.yes, label: 'Tak'},
-                no: {...config.no, label: 'Nie'}
+                yes: {...cfg.yes, label: 'Tak'},
+                no: {...cfg.no, label: 'Nie'}
             };
             const ask = () => original.call(this, localized, ...args);
             // Assign the promise before opening the dialog so simultaneous
@@ -73,5 +77,6 @@ function installCrewDefaultsCompatibility() {
     Object.defineProperty(prototype, PATCH, {value: true});
 }
 
-Hooks.once('init', installCrewDefaultsCompatibility);
-Hooks.once('ready', installCrewDefaultsCompatibility);
+for (const event of ['init', 'i18nInit', 'setup', 'ready']) {
+    Hooks.once(event, installCrewDefaultsCompatibility);
+}

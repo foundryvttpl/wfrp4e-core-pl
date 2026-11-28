@@ -3,7 +3,7 @@
   "status": "used by modules/content-lifecycle.js; world changes happen only during a managed import, update or removal",
   "basis": "First official English publication of the book, normally PDF; module patches, translations, reprints and VTT packaging do not change precedence.",
   "newerPublicationBecomesPrimary": true,
-  "primaryCandidates": "available active owned official sources; importing an older book also considers newer available sources even if not initialized; unavailable imported data is preserved",
+  "primaryCandidates": "world-present variants and explicitly imported/updated sources; installing or activating another book alone never changes precedence; unavailable imported data is preserved",
   "unknownPublication": "verify publication date and register source before choosing; never use install order or module version",
   "equalOrOverlappingDates": "stop before world changes and request verified bibliographic ordering; do not guess",
   "primaryName": "translated base name without managed source suffix",

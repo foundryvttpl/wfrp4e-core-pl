@@ -3,7 +3,25 @@ export const SCOPE = 'wfrp4e-core-pl';
 export const clone = value => structuredClone(value);
 export const values = value => Array.from(value?.contents ?? value ?? []);
 export const variantFlag = data => data?.flags?.[SCOPE]?.actorVariant;
-export const sourceFlag = data => data?.flags?.['warhammer-lib']?.source;
+function legacyInitSource(data) {
+    const flags = data?.flags;
+    if (!flags || typeof flags !== 'object') return undefined;
+    let found;
+    for (const [key, value] of Object.entries(flags)) {
+        if (!key.startsWith('wfrp4e-') || key === SCOPE) continue;
+        if (value && typeof value === 'object' && Object.hasOwn(value, 'initialization-folder')) {
+            if (found) return undefined;
+            found = key;
+        }
+    }
+    return found;
+}
+export const sourceFlag = data => data?.flags?.['warhammer-lib']?.source ?? legacyInitSource(data);
+
+export function compendiumModule(uuid) {
+    const match = /^Compendium\.([^.]+)\.[^.]+\./u.exec(uuid ?? '');
+    return match ? match[1] : null;
+}
 
 export function actorSource(uuid) {
     const match = /^Compendium\.([^.]+\.[^.]+)\.(?:Actor\.)?([a-zA-Z0-9]{16})(?=\.|$)/u.exec(uuid ?? '');
@@ -206,14 +224,14 @@ export function referenceMaps(assignments) {
     return {explicit, contextual, names};
 }
 
-export function rewriteReferences(data, module, maps, oldBindings = new Map()) {
+export function rewriteReferences(data, module, maps, oldBindings = new Map(), {rewriteCompendium = true} = {}) {
     const worldId = id => maps.contextual.get(`${module}:${id}`)
         ?? maps.explicit.get(oldBindings.get(id)) ?? id;
     function text(value) {
-        if (!value.includes('Actor.') && !value.includes('Compendium.') && !value.includes('game.actors.')) return value;
+        if (!value.includes('Actor.') && (!rewriteCompendium || !value.includes('Compendium.')) && !value.includes('game.actors.')) return value;
         return value.replace(/Compendium\.([^.\s\[\]"'<>]+\.[^.\s\[\]"'<>]+)\.(?:Actor\.)?([A-Za-z0-9]{16})(?=\.|[\]"'<>\s}]|$)|(?<![A-Za-z0-9_.])Actor\.([A-Za-z0-9]{16})(?=\.|[\]"'<>\s}]|$)/gu,
             (all, pack, sourceId, id) => pack
-                ? (maps.explicit.has(`Compendium.${pack}.Actor.${sourceId}`)
+                ? (rewriteCompendium && maps.explicit.has(`Compendium.${pack}.Actor.${sourceId}`)
                     ? `Actor.${maps.explicit.get(`Compendium.${pack}.Actor.${sourceId}`)}` : all)
                 : `Actor.${worldId(id)}`)
             .replace(/game\.actors\.get\((['"])([A-Za-z0-9]{16})\1\)/gu,

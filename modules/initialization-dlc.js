@@ -46,10 +46,15 @@ Hooks.on("init", () => {
             });
         }
     }
+});
 
+// ---------------------------------------------------------------------------
+// 2. Tłumaczenia ustawień, konfiguracji systemowej, karier i handlu (Hooks.once("ready"))
+// ---------------------------------------------------------------------------
+Hooks.once("ready", async () => {
     if (game.i18n?.lang !== "pl") return;
 
-    // --- Rough Nights & Hard Days ---
+    // --- Rough Nights & Hard Days (ustawienia modułu) ---
     if (game.modules.get("wfrp4e-rnhd")?.active) {
         const rnhdSettings = {
             clock: { name: "WFRP4E_RNHD_PL.Clock" },
@@ -65,23 +70,14 @@ Hooks.on("init", () => {
         }
     }
 
-    // --- Enemy in Shadows (dharRules rejestrowane po init, gotowe na ready) ---
+    // --- Enemy in Shadows (dharRules) ---
     if (game.modules.get("wfrp4e-eis")?.active) {
-        Hooks.once("ready", () => {
-            const dharRulesSetting = game.settings.settings.get("wfrp4e-eis.dharRules");
-            if (dharRulesSetting) {
-                dharRulesSetting.name = "Zasady splatania Dhar";
-                dharRulesSetting.hint = "Użyj specjalnych zasad splatania Dhar opisanych na stronie 78 Niezbędnika";
-            }
-        });
+        const dharRulesSetting = game.settings.settings.get("wfrp4e-eis.dharRules");
+        if (dharRulesSetting) {
+            dharRulesSetting.name = "Zasady splatania Dhar";
+            dharRulesSetting.hint = "Użyj specjalnych zasad splatania Dhar opisanych na stronie 78 Niezbędnika";
+        }
     }
-});
-
-// ---------------------------------------------------------------------------
-// 2. Tłumaczenia konfiguracji systemowej, karier i handlu (Hooks.once("ready"))
-// ---------------------------------------------------------------------------
-Hooks.once("ready", async () => {
-    if (game.i18n?.lang !== "pl") return;
 
     const utility = game.wfrp4e?.utility;
     const config = game.wfrp4e?.config;

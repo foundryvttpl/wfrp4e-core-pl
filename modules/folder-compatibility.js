@@ -72,10 +72,10 @@ export function initFolderCompatibility() {
     function getTranslatedFolderName(originalName, collection) {
         if (!originalName) return null;
 
-        // 1. If we have a source collection, check its MappedCompendium in Babele
+        // 1. If we have a source collection, check its MappedCompendium via Babele's public API
         if (collection && game.babele) {
-            const session = game.babele._session || game.babele;
-            const mappedCompendium = session?.mappedCompendiums?.get?.(collection);
+            const mappedCompendium = game.babele.mappedCompendiumFor?.(collection)
+                ?? game.babele.translatedCompendiumFor?.(collection);
             if (mappedCompendium) {
                 const payload = typeof mappedCompendium.folderTranslations === "function"
                     ? mappedCompendium.folderTranslations()
@@ -92,16 +92,6 @@ export function initFolderCompatibility() {
                     if ((pf.originalName === originalName || pf.name === originalName) && pf.name && pf.name !== originalName) {
                         return pf.name;
                     }
-                }
-            }
-
-            // Check package-level _packs-folders for this package
-            const packageName = collection.split(".")[0];
-            const packFolderTranslations = session?.packFolderTranslations;
-            if (packFolderTranslations) {
-                const packagePack = packFolderTranslations.get?.(`${packageName}._packs-folders`);
-                if (packagePack?.entries?.[originalName]) {
-                    return packagePack.entries[originalName];
                 }
             }
         }

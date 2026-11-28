@@ -244,6 +244,13 @@
           "description": "<p></p>",
           "originalName": "Pergamin",
           "sourceId": "Compendium.wfrp4e-up-in-arms.actors.Actor.DeVqxMfNjki7ytr8.Item.k1VoX9x7ofQPgMJh"
+        },
+        "NZEbOjmjUh09H2Bj": {
+          "id": "NZEbOjmjUh09H2Bj",
+          "name": "Zestaw do pisania",
+          "description": "<p>Zawiera pióro, kałamarz i suszkę do osuszania pióra z atramentu.</p>",
+          "originalName": "Writing Kit",
+          "sourceId": "Compendium.wfrp4e-up-in-arms.actors.Actor.DeVqxMfNjki7ytr8.Item.NZEbOjmjUh09H2Bj"
         }
       },
       "gmnotes": "<p></p><blockquote class=\"foundry-note\"><p>Dodaj cechę @UUID[Compendium.wfrp4e-up-in-arms.items.gjtcCTmRPxTL4oAL]{Najemnik} aby stworzyć Najmitę.</p><p>Więcej szczegółów znajdziesz w @UUID[Compendium.wfrp4e-up-in-arms.journals.wt3pKdkmXuAHrVyl.JournalEntryPage.QD3EDNjFCIcnaoZw]{Statystyki Najmitów}.</p></blockquote>"
@@ -333,6 +340,13 @@
           "description": "<p></p>",
           "originalName": "Pergamin",
           "sourceId": "Compendium.wfrp4e-up-in-arms.actors.Actor.OaODR2wDFVLfY5np.Item.slM6SMJeT5h8vFfo"
+        },
+        "gE6s8CiiVAJ6Ibnh": {
+          "id": "gE6s8CiiVAJ6Ibnh",
+          "name": "Zestaw do pisania",
+          "description": "<p>Zawiera pióro, kałamarz i suszkę do osuszania pióra z atramentu.</p>",
+          "originalName": "Writing Kit",
+          "sourceId": "Compendium.wfrp4e-up-in-arms.actors.Actor.OaODR2wDFVLfY5np.Item.gE6s8CiiVAJ6Ibnh"
         }
       },
       "gmnotes": "<p></p><blockquote class=\"foundry-note\"><p>Dodaj cechę @UUID[Compendium.wfrp4e-up-in-arms.items.gjtcCTmRPxTL4oAL]{Najemnik} aby stworzyć Najmitę.</p><p>Więcej szczegółów znajdziesz w @UUID[Compendium.wfrp4e-up-in-arms.journals.wt3pKdkmXuAHrVyl.JournalEntryPage.QD3EDNjFCIcnaoZw]{Statystyki Najmitów}.</p></blockquote>"
@@ -579,6 +593,13 @@
           "description": "<p></p>",
           "originalName": "Pergamin",
           "sourceId": "Compendium.wfrp4e-up-in-arms.actors.Actor.Zmri0YUwubVPY2qu.Item.g3lRCCP9MioSNbH2"
+        },
+        "xyt4aQTgM3r8zIlA": {
+          "id": "xyt4aQTgM3r8zIlA",
+          "name": "Zestaw do pisania",
+          "description": "<p>Zawiera pióro, kałamarz i suszkę do osuszania pióra z atramentu.</p>",
+          "originalName": "Writing Kit",
+          "sourceId": "Compendium.wfrp4e-up-in-arms.actors.Actor.Zmri0YUwubVPY2qu.Item.xyt4aQTgM3r8zIlA"
         }
       },
       "gmnotes": "<p></p><blockquote class=\"foundry-note\"><p>Dodaj cechę @UUID[Compendium.wfrp4e-up-in-arms.items.gjtcCTmRPxTL4oAL]{Najemnik} aby stworzyć Najmitę.</p><p>Więcej szczegółów znajdziesz w @UUID[Compendium.wfrp4e-up-in-arms.journals.wt3pKdkmXuAHrVyl.JournalEntryPage.QD3EDNjFCIcnaoZw]{Statystyki Najmitów}.</p></blockquote>"

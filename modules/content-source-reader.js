@@ -1,40 +1,113 @@
 import {readyTranslations} from './content-localization.js';
 import {digest} from './actor-variants-core.js';
 
-// Bump when the preparation of source Actors changes in a way that file
+// Bump when the preparation of source Documents changes in a way that file
 // ETags or module versions would not reveal.
-const REVISION_VERSION = 1;
+const REVISION_VERSION = 3;
 const MODULE_ROOT = new URL('../', import.meta.url);
-const PREPARATION_FILES = ['modules/content-localization.js', 'modules/actor-variants-core.js',
-    'modules/legacy-actor-items-converter.js', 'modules/source-import-compatibility.js',
-    'modules/wom-embedded-compatibility.js', 'modules/content-lifecycle.js', 'babele-register.js'];
+const PREPARATION_FILES = [
+    'babele-register.js',
+    'modules/content-localization.js',
+    'modules/actor-variants-core.js',
+    'modules/actor-source-policy.json',
+    'modules/legacy-actor-items-converter.js',
+    'modules/source-import-compatibility.js',
+    'modules/scene-map-compatibility.js',
+    'modules/wom-embedded-compatibility.js',
+    'modules/content-snapshot-store.js',
+    'modules/content-actor-planner.js',
+    'modules/content-other-planner.js',
+    'modules/content-lifecycle.js',
+    'modules/content-source-reader.js'
+];
+
+async function headTag(url, session) {
+    session.headTags ??= new Map();
+    if (!session.headTags.has(url)) {
+        session.headTags.set(url, (async () => {
+            const response = await fetch(url, {method: 'HEAD', cache: 'no-store'});
+            const tag = response.ok ? response.headers.get('etag') ?? response.headers.get('last-modified') : null;
+            if (!tag) throw new Error(url);
+            return tag;
+        })());
+    }
+    return await session.headTags.get(url);
+}
+
+function collectTranslationFiles(babele, diagnostics, packCollection) {
+    const packs = diagnostics?.translation?.packs;
+    if (!packCollection || !Array.isArray(packs)) {
+        return diagnostics?.translation?.uniqueFiles ?? [];
+    }
+    const byCollection = new Map(packs.map(entry => [entry.collection, entry]));
+    const files = new Set();
+    const visited = new Set();
+    const addCollection = col => {
+        if (!col || visited.has(col)) return;
+        visited.add(col);
+        for (const file of byCollection.get(col)?.files ?? []) files.add(file);
+        const refs = babele.mappedCompendiumFor?.(col)?.reference;
+        for (const ref of Array.isArray(refs) ? refs : refs ? [refs] : []) {
+            addCollection(ref);
+        }
+    };
+    addCollection(packCollection);
+    const packType = babele.mappedCompendiumFor?.(packCollection)?.metadata?.type
+        ?? game.packs?.get?.(packCollection)?.documentName;
+    if (!packType || packType === 'Actor') {
+        for (const entry of packs) {
+            const type = babele.mappedCompendiumFor?.(entry.collection)?.metadata?.type
+                ?? game.packs?.get?.(entry.collection)?.documentName;
+            if (type === 'Item' || type === 'ActiveEffect'
+                || (!type && /\.(?:items|effects)$/u.test(entry.collection))) {
+                addCollection(entry.collection);
+            }
+        }
+    }
+    return [...files];
+}
 
 // Everything besides the compendium entry that shapes a prepared source
-// Document: Foundry, system and module versions, every translation file and
-// this module's loaded code. File ETags (size + mtime) are read once per
-// Babele session. Any unknown input gives null: then nothing is skipped.
-async function sessionRevision(babele, language) {
+// Document: Foundry, system and module versions, relevant translation/mapping
+// files and this module's preparation code. File ETags (size + mtime) are
+// cached once per operation. Any unknown input gives null: then nothing is skipped.
+async function packRevision(babele, language, cache, packCollection = null) {
     try {
-        const translation = (await babele.sourceDiagnostics?.())?.translation?.uniqueFiles;
-        if (!Array.isArray(translation) || !translation.length) return null;
-        const own = new Set(PREPARATION_FILES.map(path => new URL(path, MODULE_ROOT).href));
-        for (const entry of performance.getEntriesByType?.('resource') ?? []) {
-            const url = entry.name.split(/[?#]/u)[0];
-            if (/\.(m?js|json)$/u.test(url) && (url.startsWith(MODULE_ROOT.href) || url.includes('/modules/babele/'))) own.add(url);
+        cache.diagnostics ??= Promise.resolve().then(() => babele.sourceDiagnostics?.(language)).catch(() => null);
+        const diagnostics = await cache.diagnostics;
+        const uniqueTranslation = diagnostics?.translation?.uniqueFiles;
+        if (!Array.isArray(uniqueTranslation) || !uniqueTranslation.length) return null;
+        if (packCollection && diagnostics?.translation?.packs?.some(entry => entry.collection === packCollection && entry.files?.length)
+            && typeof babele.translatedCompendiumFor === 'function'
+            && !babele.translatedCompendiumFor(packCollection)) {
+            return null;
         }
-        const files = [...new Set([...translation.map(path => new URL(path, document.baseURI).href), ...own])].sort();
+        const baseUri = globalThis.document?.baseURI ?? new URL('../../', MODULE_ROOT).href;
+        const translationFiles = collectTranslationFiles(babele, diagnostics, packCollection);
+        const mappingFiles = diagnostics?.mapping?.uniqueFiles ?? [];
+        const files = [...new Set([
+            ...translationFiles.map(path => new URL(path, baseUri).href),
+            ...mappingFiles.map(path => new URL(path, baseUri).href),
+            ...PREPARATION_FILES.map(path => new URL(path, MODULE_ROOT).href)
+        ])].sort();
         const tags = [];
         for (let offset = 0; offset < files.length; offset += 24) {
-            tags.push(...await Promise.all(files.slice(offset, offset + 24).map(async url => {
-                const response = await fetch(url, {method: 'HEAD', cache: 'no-store'});
-                const tag = response.ok ? response.headers.get('etag') ?? response.headers.get('last-modified') : null;
-                if (!tag) throw new Error(url);
-                return [url.replace(document.baseURI, ''), tag];
-            })));
+            tags.push(...await Promise.all(files.slice(offset, offset + 24).map(async url =>
+                [url.replace(baseUri, ''), await headTag(url, cache)])));
         }
-        const modules = [...game.modules].filter(module => module.active).map(module => `${module.id}@${module.version}`).sort();
-        return await digest({version: REVISION_VERSION, language, core: game.release?.version,
-            system: `${game.system.id}@${game.system.version}`, modules, files: tags});
+        const modules = Array.from(game.modules?.values?.() ?? game.modules ?? [])
+            .filter(module => module?.active)
+            .map(module => `${module.id}@${module.version}`)
+            .sort();
+        return await digest(JSON.stringify({
+            version: REVISION_VERSION,
+            language,
+            core: game.release?.version ?? null,
+            system: `${game.system?.id ?? ''}@${game.system?.version ?? ''}`,
+            modules,
+            pack: packCollection ?? '*',
+            files: tags
+        }));
     } catch {return null;}
 }
 
@@ -54,6 +127,7 @@ export async function sourceReadContext(progress) {
         fetched = new WeakMap();
     }
     const session = identity, seen = fetched;
+    const revisionCache = {diagnostics: null, headTags: new Map(), packRevisions: new Map()};
     const counts = {sourceFetched: 0, sourceCached: 0, sourceSkipped: 0};
     const current = () => {
         if (game !== world || game.babele !== babele || game.i18n.lang !== language
@@ -64,11 +138,14 @@ export async function sourceReadContext(progress) {
     };
     return {current, counts,
         // Revision of one prepared compendium entry; null when unknown.
-        async sourceRevision(entry) {
+        async sourceRevision(entry, packCollection = null) {
             const time = entry?._stats?.modifiedTime;
             if (!Number.isFinite(time)) return null;
-            session.revision ??= sessionRevision(babele, language);
-            const revision = await session.revision;
+            const key = packCollection ?? '*';
+            if (!revisionCache.packRevisions.has(key)) {
+                revisionCache.packRevisions.set(key, packRevision(babele, language, revisionCache, packCollection));
+            }
+            const revision = await revisionCache.packRevisions.get(key);
             return revision ? digest(`${revision}:${time}`) : null;
         },
         skipped(count) {counts.sourceSkipped += count; progress?.count?.(counts);},
@@ -92,7 +169,7 @@ export async function sourceReadContext(progress) {
             }
         }
         if (missing.length) {
-            // The caller bounds this batch (Actor <=8, other types <=20).
+            // The caller bounds this batch (Actor <=16, other types <=20).
             const loaded = await invoke(() => pack.getDocuments({_id__in: missing}));
             current();
             const wanted = new Set(missing);
