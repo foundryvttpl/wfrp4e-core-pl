@@ -310,8 +310,9 @@ const BEHAVIOR_PATCH_HASHES = {
 	"WRe1eGmGVGejPcS8": "6e4e52b6",
 };
 
-// Verified current WOM wind filters use lore.value[0]; retain earlier supported scripts.
+// Verified current WOM wind filters use lore.value[0] and v14 DmbWR9s5I8LHBwxB uses documentUuid; retain earlier supported scripts.
 const ADDITIONAL_BEHAVIOR_PATCH_HASHES = Object.freeze({
+  "DmbWR9s5I8LHBwxB": "9a724bdc",
   "LOL2TGf8p8KxP14D": "23b14c20",
   "WRe1eGmGVGejPcS8": "3e3c6874"
 });
@@ -1445,6 +1446,7 @@ function prepareTranslationPairs(sourceScripts, translations) {
 }
 
 // Exact current-source PL generator name compatibility; no selection changes.
+const SUPPORTED_WOM_SYSTEM_VERSIONS = Object.freeze(["10.0.3", "10.1.2", "10.2.1"]);
 const WOM_GENERATOR_NAME_RULES = Object.freeze({
     "Ph3TdQw1lGiFr049": {
         "before": "game.wfrp4eCorePl.names.oneOf(args.test.item, [\"Język (Magiczny)\", \"Unik\"])",
@@ -1460,7 +1462,7 @@ const WOM_GENERATOR_NAME_RULES = Object.freeze({
 function adaptWomGeneratorNames(id, sourceHash, code, {polish}) {
     const rule = WOM_GENERATOR_NAME_RULES[id];
     if (!polish || !rule || rule.hash !== sourceHash
-        || game.system?.id !== "wfrp4e" || !["10.0.3", "10.1.2"].includes(game.system.version)
+        || game.system?.id !== "wfrp4e" || !SUPPORTED_WOM_SYSTEM_VERSIONS.includes(game.system.version)
         || game.modules?.get("wfrp4e-wom")?.version !== "8.0.0"
         || !game.modules.get("wfrp4e-wom").active
         || code.split(rule.before).length !== 2) return code;
@@ -1470,10 +1472,10 @@ function adaptWomGeneratorNames(id, sourceHash, code, {polish}) {
 // Canonical action-link codes must resolve in localized Core condition/symptom dictionaries.
 const ACTION_KEY_LOOKUP_PATCH = Symbol.for("wfrp4e-core-pl.actionCanonicalKeyLookup");
 function currentActionLookupContext() {
-    return game.system?.id === "wfrp4e" && game.system.version === "10.1.2"
-        && game.modules?.get("warhammer-lib")?.version === "3.5.1"
-        && game.modules?.get("wfrp4e-core")?.version === "8.0.1"
-        && game.modules.get("wfrp4e-core").active;
+    return game.system?.id === "wfrp4e"
+        && typeof game.system.version === "string" && /^10\./.test(game.system.version)
+        && game.modules?.get("warhammer-lib")?.active === true
+        && game.modules?.get("wfrp4e-core")?.active === true;
 }
 export function installActionLinkKeyCompatibility() {
     const utility = globalThis.warhammer?.utility;
@@ -1541,7 +1543,7 @@ const WOM_DIALOG_OPTION_RULES = Object.freeze({
 function adaptWomDialogOptions(id, sourceHash, code, {polish}) {
     const rule = WOM_DIALOG_OPTION_RULES[id];
     if (!polish || !rule || rule.hash !== sourceHash
-        || game.system?.id !== "wfrp4e" || ! ["10.0.3", "10.1.2"].includes(game.system.version)
+        || game.system?.id !== "wfrp4e" || !SUPPORTED_WOM_SYSTEM_VERSIONS.includes(game.system.version)
         || game.modules?.get("wfrp4e-wom")?.version !== "8.0.0"
         || !game.modules.get("wfrp4e-wom").active) return code;
     if (!rule.options.every(([before]) => code.split(before).length === 2)) return code;
@@ -1555,7 +1557,7 @@ const LIFEBLOOM_SOURCE_HASHES = Object.freeze({
     "OGX4BneaYAnV25TO": "0839a3c2"
 });
 function currentLifebloomVersion() {
-    return game.system?.id === "wfrp4e" && ["10.0.3", "10.1.2"].includes(game.system.version)
+    return game.system?.id === "wfrp4e" && SUPPORTED_WOM_SYSTEM_VERSIONS.includes(game.system.version)
         && game.modules?.get("wfrp4e-wom")?.version === "8.0.0"
         && game.modules.get("wfrp4e-wom").active;
 }
@@ -1603,7 +1605,7 @@ const WOM_FINAL_GRANT_HASHES = Object.freeze({
 });
 function adaptFinalWomGrants(id, sourceHash, code, {polish}) {
     if (WOM_FINAL_GRANT_HASHES[id] !== sourceHash
-        || game.system?.id !== "wfrp4e" || !["10.0.3", "10.1.2"].includes(game.system.version)
+        || game.system?.id !== "wfrp4e" || !SUPPORTED_WOM_SYSTEM_VERSIONS.includes(game.system.version)
         || game.modules?.get("wfrp4e-wom")?.version !== "8.0.0"
         || !game.modules.get("wfrp4e-wom").active
         || game.modules?.get("wfrp4e-core")?.version !== "8.0.1") return code;
@@ -1688,7 +1690,7 @@ export function resolveBorrowedCourageInline(source, script) {
 export function resolveEmbeddedRobeInline(source, script) {
     if (game.modules?.get("wfrp4e-wom")?.version !== "8.0.0"
         || !game.modules.get("wfrp4e-wom").active
-        || game.system?.id !== "wfrp4e" || !["10.0.3", "10.1.2"].includes(game.system.version)) return source;
+        || game.system?.id !== "wfrp4e" || !SUPPORTED_WOM_SYSTEM_VERSIONS.includes(game.system.version)) return source;
     const effect = script?.effect, item = script?.item;
     const rule = EMBEDDED_ROBE_RULES[effect?.flags?.[MODULE_ID]?.embeddedRobeSource];
     const names = game.wfrp4eCorePl?.names;

@@ -730,10 +730,10 @@ async function findAliasBase(utility, name, type) {
 // Exact current WFRP SkillModel source guard: this small facade is safe only
 // while the upstream method reads the explicitly supplied public properties.
 const SKILL_CHOICE_SOURCE = "async _handleSpecialisationChoice(data, options, user)\n    {\n        if (this.parent.isEmbedded && !options.skipSpecialisationChoice)\n        {\n            // If skill has (any) or (), ask for a specialisation\n            if (this.parent.specifier.toLowerCase() == game.i18n.localize(\"SPEC.Any\").toLowerCase() || (this.isGrouped && !(this.parent.specifier)))\n            {\n                let skills = await warhammer.utility.findAllItems(\"skill\", game.i18n.localize(\"SHEET.LoadingSkills\"), true);\n                let specialisations = skills.filter(i => i.name.split(\"(\")[0]?.trim() == this.parent.baseName);\n                let effects = [];\n\n                // if specialisations are found, prompt it, if not, skip to value dialog\n                let choice = specialisations.length > 0 ? await ItemDialog.create(specialisations, 1, {title : game.i18n.localize(\"SHEET.SkillSpecialization\"), text : game.i18n.localize(\"SHEET.SkillSpecializationText\")}) : [];\n                let newName = \"\";\n                if (choice[0])\n                {\n                    // Need to fetch the item to get effects...\n                    let chosenSkill = await fromUuid(choice[0].uuid);\n                    newName = chosenSkill.name;\n                    effects = chosenSkill.effects?.contents.map(i => i.toObject());\n                }\n                else \n                {\n                    newName = this.parent.baseName + ` (${await ValueDialog.create({text: game.i18n.localize(\"SHEET.SkillSpecializationEnter\"), title : game.i18n.localize(\"SHEET.SkillSpecialization\")})})`;\n\n                }\n\n                if (newName)\n                {\n                    this._handleSkillNameChange(newName, this.parent.name, options.career);\n                    this.parent.updateSource({name : newName, effects});\n                }\n            }\n        }\n    }";
-const SKILL_CHOICE_PATCH_MARK = Symbol.for(MODULE_ID + ".womSkillChoiceCompatibility");
-const WOM_SINGLE_SKILL_CHOICES = new Set([
-	"sekretne znaki (dowolne)", "broń biała (dowolna)",
-	"wiedza (dowolna)", "tresura (dowolna)",
+const SKILL_CHOICE_PATCH_MARK = Symbol.for(MODULE_ID + ".skillChoiceCompatibility");
+const SINGLE_SKILL_CHOICE_SPECIFIERS = new Set([
+	"any", "any one", "choose one", "choose group",
+	"dowolny", "dowolna", "dowolne", "dowolną",
 ]);
 function supportedWomSkillChoices() {
 	return game.i18n?.lang === "pl"
@@ -745,13 +745,17 @@ export function installSkillChoiceCompatibility() {
 	const prototype = globalThis.CONFIG?.Item?.dataModels?.skill?.prototype;
 	const original = prototype?._handleSpecialisationChoice;
 	if (!prototype || prototype[SKILL_CHOICE_PATCH_MARK]
-		|| typeof original !== "function" || !supportedWomSkillChoices()
+		|| typeof original !== "function" || game.i18n?.lang !== "pl"
 		|| original.toString().replace(/\r\n/g, "\n").trim() !== SKILL_CHOICE_SOURCE) return false;
 	prototype._handleSpecialisationChoice = function (data, options, user) {
 		const parent = this.parent;
-		if (!supportedWomSkillChoices() || !parent?.isEmbedded || !this.isGrouped
-			|| options.skipSpecialisationChoice
-			|| !WOM_SINGLE_SKILL_CHOICES.has(String(parent.name).toLocaleLowerCase())) {
+		if (game.i18n?.lang !== "pl" || !parent?.isEmbedded || !this.isGrouped
+			|| options.skipSpecialisationChoice) {
+			return original.call(this, data, options, user);
+		}
+		const specifier = parent.specifier.trim().toLocaleLowerCase();
+		const anyInstrument = specifier === "dowolny instrument" && parent.baseName.toLocaleLowerCase() === "muzyka";
+		if (!SINGLE_SKILL_CHOICE_SPECIFIERS.has(specifier) && !anyInstrument) {
 			return original.call(this, data, options, user);
 		}
 		// Only the comparison view sees the canonical Any token. All real names,
