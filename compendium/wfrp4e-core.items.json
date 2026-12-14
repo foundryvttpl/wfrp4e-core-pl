@@ -13333,7 +13333,7 @@
           ]
         }
       },
-      "modifier": "Za każdym razem, gdy postaci nie powiedzie się Test Siły Woli, otrzymuje 1 poziom @Condition[broken]{Paniki}"
+      "modifier": "Za każdym razem, gdy postaci nie powiedzie się Test Siły Woli, otrzymuje 1 poziom Stanu Panika"
     },
     "Short Legs": {
       "id": "4OMI3eligS2L0LiL",
@@ -15062,7 +15062,7 @@
     "Winter's Bite": {
       "id": "rrfrmqCpy10u7c9o",
       "name": "Odmrożenia",
-      "description": "<p>Ryczysz modlitwy do Ulryka, sławiąc jego nienasycony topór Blitzbeil. Jeśli dzierżysz topór, uznaje się go za Magiczny. Ponadto broń zadaje Obrażenia zwiększone o PS, a każda żywa istota trafiona toporem musi także wykonać <strong>Wymagający (+0) Test Odporności</strong>. Jeśli ten się nie powiedzie, istota otrzyma również 1 poziom Condition[Oszołomienie]{Oszołomienia}. Trafione cele tracą za to wszystkie poziomy @Condition[bleeding]{Krwawienia}, ponieważ krew zamarza im w żyłach. Podczas trwania Cudu Obrażenia zadane ciosem twojego topora nie mogą wywołać @Condition[bleeding]{Krwawienia}.</p>",
+      "description": "<p>Ryczysz modlitwy do Ulryka, sławiąc jego nienasycony topór Blitzbeil. Jeśli dzierżysz topór, uznaje się go za Magiczny. Ponadto broń zadaje Obrażenia zwiększone o PS, a każda żywa istota trafiona toporem musi także wykonać <strong>Wymagający (+0) Test Odporności</strong>. Jeśli ten się nie powiedzie, istota otrzyma również 1 poziom @Condition[stunned]{Oszołomienia}. Trafione cele tracą za to wszystkie poziomy @Condition[bleeding]{Krwawienia}, ponieważ krew zamarza im w żyłach. Podczas trwania Cudu Obrażenia zadane ciosem twojego topora nie mogą wywołać @Condition[bleeding]{Krwawienia}.</p>",
       "sourceId": "Compendium.wfrp4e-core.items.Item.rrfrmqCpy10u7c9o",
       "duration": "Bonus Ogd Rund",
       "target": "Ty",

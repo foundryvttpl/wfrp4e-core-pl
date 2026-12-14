@@ -987,7 +987,7 @@
           "name": "płonący olej",
           "description": " ",
           "originalName": "płonący olej",
-          "special": " Nakłada dwa poziomy Stanu @Condition[ablaze]{Podpalenie}. Jeżeli któryś z oprychów poniesie Krytyczną lub Zdumiewającą Porażkę (-4 PS lub gorzej), to zamiast rzucić, wyleje część oleju na siebie i otrzyma 2 poziomy Stanu Podpalenie. "
+          "special": "Nakłada dwa poziomy Stanu Podpalenie. Jeżeli któryś z oprychów poniesie Krytyczną lub Zdumiewającą Porażkę (-4 PS lub gorzej), to zamiast rzucić, wyleje część oleju na siebie i otrzyma 2 poziomy Stanu Podpalenie."
         },
         "eIqLQ2SpxAU63dsx": {
           "specification": "1"
@@ -3362,7 +3362,7 @@
           "name": "brudny sztylet",
           "description": " ",
           "originalName": "sztylet (brudny, ma Cechę Zaraza)",
-          "special": "Jeśli ta broń zada rany, cel musi zdać test <b>Łatwy (+40) test Odporności</b> lub otrzymuje @UUID[Compendium.wfrp4e-core.items.kKccDTGzWzSXCBOb].{ropiejąca ranę}"
+          "special": "Jeśli ta broń zada rany, cel musi zdać Łatwy (+40) Test Odporności lub otrzyma Ropiejącą Ranę."
         },
         "wh72esWvWcy2r3jQ": {
           "id": "wh72esWvWcy2r3jQ",
@@ -3585,7 +3585,7 @@
           "name": "płonący olej",
           "description": " ",
           "originalName": "płonący olej",
-          "special": " Nakłada dwa poziomy Stanu @Condition[ablaze]{Podpalenie}. Jeżeli któryś z oprychów poniesie Krytyczną lub Zdumiewającą Porażkę (-4 PS lub gorzej), to zamiast rzucić, wyleje część oleju na siebie i otrzyma 2 poziomy Stanu Podpalenie. "
+          "special": "Nakłada dwa poziomy Stanu Podpalenie. Jeżeli któryś z oprychów poniesie Krytyczną lub Zdumiewającą Porażkę (-4 PS lub gorzej), to zamiast rzucić, wyleje część oleju na siebie i otrzyma 2 poziomy Stanu Podpalenie."
         },
         "ky37HZcgAj7ftMNp": {
           "specification": "bogaci ludzie"
@@ -9140,7 +9140,7 @@
           "name": "płonący olej",
           "description": " ",
           "originalName": "płonący olej",
-          "special": " Nakłada dwa poziomy Stanu @Condition[ablaze]{Podpalenie}. Jeżeli któryś z oprychów poniesie Krytyczną lub Zdumiewającą Porażkę (-4 PS lub gorzej), to zamiast rzucić, wyleje część oleju na siebie i otrzyma 2 poziomy Stanu Podpalenie. "
+          "special": "Nakłada dwa poziomy Stanu Podpalenie. Jeżeli któryś z oprychów poniesie Krytyczną lub Zdumiewającą Porażkę (-4 PS lub gorzej), to zamiast rzucić, wyleje część oleju na siebie i otrzyma 2 poziomy Stanu Podpalenie."
         },
         "6wenjTnumwzxaGFO": {
           "specification": "1"
@@ -9736,7 +9736,7 @@
       "id": "lg4isfAW6NPfovIS",
       "name": "Lektyka Jednosobowa",
       "sourceId": "Compendium.wfrp4e-eis.actors.lg4isfAW6NPfovIS",
-      "vehicleDescription": "<p>@UUID[Compendium.wfrp4e-eis.journals.GHueUtHKzlhvsd8L.JournalEntryPage.lLe63oYqpVSctopI]{Powożenie i jeździectwo}</p><p>Ten miejski środek transportu zwany jest czasami Krzesłem z Bordeleaux ze względu na nazwę bretońskiego miasta, w którym pojawił się po raz pierwszy. Bardzo rzadko widuje się je poza murami miast. Składają się z zamkniętego kadłuba, przypominającego niewielką szafę z wyścielonym siedzeniem w środku. Całość stoi na dwóch dyszlach i niesiona jest przez parę tragarzy. Krzesła są popularne wśród bogatych mieszczan, zwłaszcza gdy wracają do domu po długich nocnych hulankach. Niektóre domy korzystają z własnych nosicieli, inne polegają na wynajmowanym transporcie. Typowa stawka za podróż krzesłem wynosi @Pay[–/3]{3 pensy} za każdą przebytą dzielnicę.</p><p>Krzesła i lektyki nie mają kół. Ich tragarze muszą nieść 100% obciążenia pojazdu i jego zawartości.</p>",
+      "vehicleDescription": "<p>@UUID[Compendium.wfrp4e-eis.journals.GHueUtHKzlhvsd8L.JournalEntryPage.lLe63oYqpVSctopI]{Powożenie i jeździectwo}</p><p>Ten miejski środek transportu zwany jest czasami Krzesłem z Bordeleaux ze względu na nazwę bretońskiego miasta, w którym pojawił się po raz pierwszy. Bardzo rzadko widuje się je poza murami miast. Składają się z zamkniętego kadłuba, przypominającego niewielką szafę z wyścielonym siedzeniem w środku. Całość stoi na dwóch dyszlach i niesiona jest przez parę tragarzy. Krzesła są popularne wśród bogatych mieszczan, zwłaszcza gdy wracają do domu po długich nocnych hulankach. Niektóre domy korzystają z własnych nosicieli, inne polegają na wynajmowanym transporcie. Typowa stawka za podróż krzesłem wynosi @Pay[3bp]{3 pensy} za każdą przebytą dzielnicę.</p><p>Krzesła i lektyki nie mają kół. Ich tragarze muszą nieść 100% obciążenia pojazdu i jego zawartości.</p>",
       "motivePower": "2 tragarzy"
     },
     "Coach": {

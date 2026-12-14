@@ -332,7 +332,7 @@
     "Bloodletter of Khorne": {
       "id": "DNRXVERKVk8V9XPE",
       "name": "Krwiopuszcz Khorna",
-      "description": "<section id=\"secret-9qMtg7ExXFbV6pSQ\" class=\"secret\"><p> Krwiopuszcze zabijają wszystko, co stanie im na drodze. Obchodzi je tylko, by płynęła krew. Żeby uczynić to starcie większym wyzwaniem, możesz dodać im jakąś UUID[Compendium.wfrp4e-core.items.lV7Bxi3T3ps4QBlc]{Mutatcję} albo Cechy stworzenia: @UUID[Compendium.wfrp4e-core.items.9NROryHer1uXAKwY]{Elita}, @UUID[Compendium.wfrp4e-core.items.9MjH4xyVrd3Inzak]{Szybki}, @UUID[Compendium.wfrp4e-core.items.HbrwGhUl0ZXz4kLA]{Twardy}, lub @UUID[Compendium.wfrp4e-core.items.k9539MBTFplxsysT]{Twardziel}.</p>\n<p> Wybrańcy Khorna, krwiopuszcze, grasują na polach bitew Starego Świata, zbierając czaszki\ni odbierając żywoty ku czci Boga Krwi. Z ich potwornych, rogatych obliczy wystają ostre jak igły zęby. Ich krwawoczerwona skóra jest twarda jak mosiądz wykuty na kowadłach nieustannej wojny. Każdy krwiopuszcz niesie Piekielne Ostrze, przeraźliwie ostry miecz unurzany w posoce, którym wymachuje z przerażającą niedbałością, poddając się słodkiemu doznaniu bezsensownej rzezi. \n</p></section>",
+      "description": "<section id=\"secret-9qMtg7ExXFbV6pSQ\" class=\"secret\"><p> Krwiopuszcze zabijają wszystko, co stanie im na drodze. Obchodzi je tylko, by płynęła krew. Żeby uczynić to starcie większym wyzwaniem, możesz dodać im jakąś @UUID[Compendium.wfrp4e-core.items.lV7Bxi3T3ps4QBlc]{Mutację} albo Cechy stworzenia: @UUID[Compendium.wfrp4e-core.items.9NROryHer1uXAKwY]{Elita}, @UUID[Compendium.wfrp4e-core.items.9MjH4xyVrd3Inzak]{Szybki}, @UUID[Compendium.wfrp4e-core.items.HbrwGhUl0ZXz4kLA]{Twardy}, lub @UUID[Compendium.wfrp4e-core.items.k9539MBTFplxsysT]{Twardziel}.</p>\n<p> Wybrańcy Khorna, krwiopuszcze, grasują na polach bitew Starego Świata, zbierając czaszki\ni odbierając żywoty ku czci Boga Krwi. Z ich potwornych, rogatych obliczy wystają ostre jak igły zęby. Ich krwawoczerwona skóra jest twarda jak mosiądz wykuty na kowadłach nieustannej wojny. Każdy krwiopuszcz niesie Piekielne Ostrze, przeraźliwie ostry miecz unurzany w posoce, którym wymachuje z przerażającą niedbałością, poddając się słodkiemu doznaniu bezsensownej rzezi. \n</p></section>",
       "sourceId": "Compendium.wfrp4e-rnhd.actors.DNRXVERKVk8V9XPE",
       "species": "Demon",
       "gender": "???",
@@ -2276,7 +2276,7 @@
           "gmdescription": "<p><strong>Zatruty Sztylet:</strong> Kiedy za pierwszym razem spowoduje spadek Żywotności, zaczyna działać @UUID[Compendium.wfrp4e-core.items.JbSjlgUdzsl5ok95]{Sercobój}; na ostrzu jest dość trucizny, by wywołać ten efekt trzy razy.</p>",
           "originalName": "Zatruty Sztylet",
           "sourceId": " ",
-          "special": "Pierwsza zadana Rana wywołuje efekty @UUID[Compendium.wfrp4e-core.items.JbSjlgUdzsl5ok95]{Sercobój}"
+          "special": "Pierwsza zadana Rana wywołuje efekty Sercobója"
         },
         "4bTmPz7jOtWzd2le": {
           "id": "4bTmPz7jOtWzd2le",
@@ -8586,7 +8586,7 @@
         },
         "lC0DJb2qhjLpNroD": {
           "id": "lC0DJb2qhjLpNroD",
-          "description": "<p>Ta śmiercionośna roślina rośnie w dżunglach Krain Południowych i wykorzystywana jest do zatruwania ostrzy. Ofiary, które odniosą co najmniej 1 obrażenie od ostrza pokrytego sokiem tej rośliny, natychmiast otrzymują 2 Stany @Condition[Zatrucie]. Przed działaniem chroni udany <strong>Trudny (–10) Test Odporności</strong>.</p>"
+          "description": "<p>Ta śmiercionośna roślina rośnie w dżunglach Krain Południowych i wykorzystywana jest do zatruwania ostrzy. Ofiary, które odniosą co najmniej 1 obrażenie od ostrza pokrytego sokiem tej rośliny, natychmiast otrzymują 2 Stany @Condition[poisoned]{Zatrucie}. Przed działaniem chroni udany <strong>Trudny (–10) Test Odporności</strong>.</p>"
         }
       }
     },

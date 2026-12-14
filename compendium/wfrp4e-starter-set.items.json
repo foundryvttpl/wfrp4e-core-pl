@@ -127,7 +127,7 @@
     "Crippling Wound": {
       "id": "xtJXTEjOQtn3pods",
       "name": "Okaleczenie",
-      "description": "<p>dostajesz stan @Condition [Powalenie], który można usunąć tylko po udanym <strong>Prostym (+0) Teście Leczenia</strong> . Wszystkie Testy podlegają karze -20, dopóki nie otrzymasz opieki medycznej i nie spędzisz co najmniej tygodnia na odpoczynku.</p>",
+      "description": "<p>dostajesz stan @Condition[prone]{Powalenie}, który można usunąć tylko po udanym <strong>Prostym (+0) Teście Leczenia</strong> . Wszystkie Testy podlegają karze -20, dopóki nie otrzymasz opieki medycznej i nie spędzisz co najmniej tygodnia na odpoczynku.</p>",
       "sourceId": "Compendium.wfrp4e-starter-set.items.xtJXTEjOQtn3pods",
       "effects": {
         "3Z6QjYmhs1Opp1Wp": {
@@ -224,7 +224,7 @@
     "Gaping Wound": {
       "id": "pmggfvcdKxjfsgLF",
       "name": "Rana otwarta",
-      "description": "<p>Dostajesz 3 Stany @Condition[Bleeding]. Wszelkie Rany, które odniesiesz w tym Miejscu Trafienia, będą wywoływać dodatkowy Stan Krwawienie przez następny tydzień z powodu otwierania się rany.</p>",
+      "description": "<p>Dostajesz 3 Stany @Condition[bleeding]{Krwawienie}. Wszelkie Rany, które odniesiesz w tym Miejscu Trafienia, będą wywoływać dodatkowy Stan Krwawienie przez następny tydzień z powodu otwierania się rany.</p>",
       "sourceId": "Compendium.wfrp4e-starter-set.items.pmggfvcdKxjfsgLF",
       "effects": {
         "H1jqgnMQlBWlb2iN": {
@@ -380,7 +380,7 @@
     "Shattered Bone": {
       "id": "9re1DIxquRgCswc2",
       "name": "Roztrzaskana kość",
-      "description": "<p>dostajesz stan @Condition [Oszołomienie], który można usunąć tylko po udanym <strong>Prostym (+0) Teście Leczenia</strong> . Wszystkie Testy podlegają karze -20, dopóki nie otrzymasz opieki medycznej i nie spędzisz co najmniej tygodnia na odpoczynku.</p>",
+      "description": "<p>dostajesz stan @Condition[stunned]{Oszołomienie}, który można usunąć tylko po udanym <strong>Prostym (+0) Teście Leczenia</strong> . Wszystkie Testy podlegają karze -20, dopóki nie otrzymasz opieki medycznej i nie spędzisz co najmniej tygodnia na odpoczynku.</p>",
       "sourceId": "Compendium.wfrp4e-starter-set.items.9re1DIxquRgCswc2",
       "effects": {
         "PKfdEwRZh5DCZSwC": {

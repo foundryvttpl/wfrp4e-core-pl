@@ -373,7 +373,21 @@ const SCRIPT_LABEL_TRANSLATIONS = {
 	"parry": "PROPERTY.Parry",
 	"advantage on melee tests": "Przewaga w testach walki wręcz",
 	"disadvantage on fellowship tests": "Utrudnienie w testach Ogłady",
-	"prevent momentum gain": "Uniemożliwia zyskanie Impetu"
+	"prevent momentum gain": "Uniemożliwia zyskanie Impetu",
+	"remove": "Usuń",
+	"take damage": "Otrzymanie obrażeń",
+	"failed test attacking": "Nieudany test w ataku",
+	"failed test defending": "Nieudany test w obronie",
+	"gain condition": "Otrzymanie Stanu",
+	"channelled sl": "PS ze Splatania",
+	"add unconscious": "Dodaj Utratę Przytomności",
+	"melee tests or any related to sight": "Testy walki wręcz lub związane ze wzrokiem",
+	"cannot perform ranged tests": "Nie może wykonywać testów strzeleckich",
+	"advanatge against blinded": "Przewaga przeciwko Oślepieniu",
+	"advantage against blinded": "Przewaga przeciwko Oślepieniu",
+	"disadvantage on movement of any kind": "Utrudnienie w jakimkolwiek ruchu",
+	"advantage to attack prone": "Przewaga w ataku na Powalonego",
+	"bonus to attack surprised": "Premia do ataku na Zaskoczonego"
 };
 
 const SCRIPT_LABEL_FALLBACKS = {
@@ -594,27 +608,27 @@ export function localizeEffectChatMessage(content) {
 	result = result.replace(/@UUID\[([^\]]*Compendium\.wfrp4e-core\.items\.9GNpAqgsKzxZKJpp[^\]]*)\]\{([^}]+)\}\s*Trait/gi, (match, uuid) => {
 		return `Cechę @UUID[${uuid}]{Głupota}`;
 	});
-	result = result.replace(/(?:\ba\s+)?@Condition\[Deafened\]\s+Condition/gi, "Stan @Condition[Głuchy]");
-	result = result.replace(/(?:\ba\s+)?@Condition\[Blinded\]\s+Condition/gi, "Stan @Condition[Oślepiony]");
-	result = result.replace(/(?:\ba\s+)?@Condition\[Stunned\]\s+Condition/gi, "Stan @Condition[Ogłuszony]");
-	result = result.replace(/(?:\ba\s+)?@Condition\[Broken\]\s+Condition/gi, "Stan @Condition[Załamany]");
-	result = result.replace(/(?:\ba\s+)?@Condition\[Fatigued\]\s+Condition/gi, "Stan @Condition[Zmęczony]");
-	result = result.replace(/(?:\ba\s+)?@Condition\[Poisoned\]\s+Condition/gi, "Stan @Condition[Zatrucie]");
-	result = result.replace(/(?:\ba\s+)?@Condition\[Ablaze\]\s+Condition/gi, "Stan @Condition[Podpalony]");
-	result = result.replace(/(?:\ba\s+)?@Condition\[Bleeding\]\s+Condition/gi, "Stan @Condition[Krwawienie]");
-	result = result.replace(/(?:\ba\s+)?@Condition\[Prone\]\s+Condition/gi, "Stan @Condition[Powalony]");
-	result = result.replace(/(?:\ba\s+)?@Condition\[Unconscious\]\s+Condition/gi, "Stan @Condition[Nieprzytomny]");
+	result = result.replace(/(?:\ba\s+)?@Condition\[Deafened\]\s+Condition/gi, "Stan @Condition[deafened]{Ogłuszenie}");
+	result = result.replace(/(?:\ba\s+)?@Condition\[Blinded\]\s+Condition/gi, "Stan @Condition[blinded]{Oślepienie}");
+	result = result.replace(/(?:\ba\s+)?@Condition\[Stunned\]\s+Condition/gi, "Stan @Condition[stunned]{Oszołomienie}");
+	result = result.replace(/(?:\ba\s+)?@Condition\[Broken\]\s+Condition/gi, "Stan @Condition[broken]{Panika}");
+	result = result.replace(/(?:\ba\s+)?@Condition\[Fatigued\]\s+Condition/gi, "Stan @Condition[fatigued]{Zmęczenie}");
+	result = result.replace(/(?:\ba\s+)?@Condition\[Poisoned\]\s+Condition/gi, "Stan @Condition[poisoned]{Zatrucie}");
+	result = result.replace(/(?:\ba\s+)?@Condition\[Ablaze\]\s+Condition/gi, "Stan @Condition[ablaze]{Podpalenie}");
+	result = result.replace(/(?:\ba\s+)?@Condition\[Bleeding\]\s+Condition/gi, "Stan @Condition[bleeding]{Krwawienie}");
+	result = result.replace(/(?:\ba\s+)?@Condition\[Prone\]\s+Condition/gi, "Stan @Condition[prone]{Powalenie}");
+	result = result.replace(/(?:\ba\s+)?@Condition\[Unconscious\]\s+Condition/gi, "Stan @Condition[unconscious]{Utrata Przytomności}");
 
-	result = result.replace(/(?:\ba\s+)?Deafened Condition/gi, "Stan @Condition[Głuchy]");
-	result = result.replace(/(?:\ba\s+)?Blinded Condition/gi, "Stan @Condition[Oślepiony]");
-	result = result.replace(/(?:\ba\s+)?Stunned Condition/gi, "Stan @Condition[Ogłuszony]");
-	result = result.replace(/(?:\ba\s+)?Broken Condition/gi, "Stan @Condition[Załamany]");
-	result = result.replace(/(?:\ba\s+)?Fatigued Condition/gi, "Stan @Condition[Zmęczony]");
-	result = result.replace(/(?:\ba\s+)?Poisoned Condition/gi, "Stan @Condition[Zatrucie]");
-	result = result.replace(/(?:\ba\s+)?Ablaze Condition/gi, "Stan @Condition[Podpalony]");
-	result = result.replace(/(?:\ba\s+)?Bleeding Condition/gi, "Stan @Condition[Krwawienie]");
-	result = result.replace(/(?:\ba\s+)?Prone Condition/gi, "Stan @Condition[Powalony]");
-	result = result.replace(/(?:\ba\s+)?Unconscious Condition/gi, "Stan @Condition[Nieprzytomny]");
+	result = result.replace(/(?:\ba\s+)?Deafened Condition/gi, "Stan @Condition[deafened]{Ogłuszenie}");
+	result = result.replace(/(?:\ba\s+)?Blinded Condition/gi, "Stan @Condition[blinded]{Oślepienie}");
+	result = result.replace(/(?:\ba\s+)?Stunned Condition/gi, "Stan @Condition[stunned]{Oszołomienie}");
+	result = result.replace(/(?:\ba\s+)?Broken Condition/gi, "Stan @Condition[broken]{Panika}");
+	result = result.replace(/(?:\ba\s+)?Fatigued Condition/gi, "Stan @Condition[fatigued]{Zmęczenie}");
+	result = result.replace(/(?:\ba\s+)?Poisoned Condition/gi, "Stan @Condition[poisoned]{Zatrucie}");
+	result = result.replace(/(?:\ba\s+)?Ablaze Condition/gi, "Stan @Condition[ablaze]{Podpalenie}");
+	result = result.replace(/(?:\ba\s+)?Bleeding Condition/gi, "Stan @Condition[bleeding]{Krwawienie}");
+	result = result.replace(/(?:\ba\s+)?Prone Condition/gi, "Stan @Condition[prone]{Powalenie}");
+	result = result.replace(/(?:\ba\s+)?Unconscious Condition/gi, "Stan @Condition[unconscious]{Utrata Przytomności}");
 
 	result = result.replace(/suffer (\d+d?\d*) Wounds \(ignoring Armour\)/gi, "otrzyma $1 Ran (z ignorowaniem Pancerza)");
 	result = result.replace(/suffer (\d+d?\d*) Wounds/gi, "otrzyma $1 Ran");

@@ -723,6 +723,25 @@
           "category": {
             "label": "Kategoria"
           },
+          "attack": {
+            "type": {
+              "label": "Atak"
+            },
+            "damage": {
+              "value": {
+                "label": "Obrażenia"
+              },
+              "characteristic": {
+                "label": "+Cecha"
+              },
+              "SL": {
+                "label": "+PS"
+              },
+              "dice": {
+                "label": "+Wzór kości"
+              }
+            }
+          },
           "rollable": {
             "value": {
               "label": "Można rzucić"
@@ -964,6 +983,30 @@
           },
           "location.value": {
             "label": "Lokacja"
+          }
+        }
+      },
+      "Spend": {
+        "FIELDS": {
+          "momentum": {
+            "label": "Wydanie Impetu"
+          },
+          "advantage": {
+            "label": "Wydanie Przewagi"
+          }
+        }
+      },
+      "Test": {
+        "FIELDS": {
+          "self": {
+            "characteristic.label": "Cecha",
+            "skill.label": "Umiejętność",
+            "difficulty.label": "Trudność"
+          },
+          "target": {
+            "characteristic.label": "Cecha",
+            "skill.label": "Umiejętność",
+            "difficulty.label": "Trudność"
           }
         }
       }
@@ -2056,6 +2099,7 @@
   "CHAT.ModifiersBreakdown": "Szczegóły modyfikatorów",
   "Size": "Rozmiar",
   "CHAT.ChannelledSL": "PS ze Splatania",
+  "CHAT.HealingApplied": "Zastosowano leczenie dla: {actor}.",
   "CHAT.VortexMove": "Losowy Ruch Wiru",
   "CHAT.CausesFear": "<b>{actor}</b> powoduje {fear} u {target}<br>",
   "CHAT.Fear": "Strach",
@@ -2176,6 +2220,8 @@
   "ErrorNotLoaded": "Nienaładowany - Przeładowuję",
   "ErrorLimitedWeapons": "Nie możesz dobyć więcej broni.",
   "ErrorDamagePermission": "Nie masz uprawnień aby zadać obrażenia tej postaci.",
+  "ErrorHealingAlreadyApplied": "Leczenie z tego testu zostało już zastosowane dla: {actor}.",
+  "ErrorHealingPermission": "Nie masz uprawnień, aby zastosować leczenie dla: {actor}.",
   "ErrorHackPermission": "Nie masz uprawnień aby zastosować Zaletę Rąbiąca na tym Aktorze.",
   "ErrorNoArmourToDamage": "Brak elementów zbroi, które mogłyby zostać uszkodzone",
   "ErrorTokenMount": "Znaczniki wierzchowców wymagają abyś widział scenę z wierzchowcem.",
@@ -3526,7 +3572,13 @@
   "SHEETS.Item.careerPath": "Karta ścieżki profesji",
   "DIALOG.AdvancementNote": "<strong>Uwaga</strong>: Rozwinięcia wykonane w ten sposób NIE będą zapisywane w Profesji.",
   "DIALOG.MultipleActiveTokens": "Ten Aktor ma kilka żetonów na bieżącej Scenie. Obliczenie zasięgu może nie uwzględniać żetonu, o który ci chodzi.",
+  "5e.SETTINGS.Tests": "Testy",
   "5e.SETTINGS.CareerAdvancement": "Rozwój w profesji według 5. edycji",
+  "5e.SETTINGS.AdvancementCosts": "Rozwój w profesji",
+  "5e.SETTINGS.ArmourCriticals": "Pancerz i Rany Krytyczne",
+  "5e.SETTINGS.DarkDeals": "Mroczne Pakty",
+  "5e.SETTINGS.ResilienceResolve": "Bohater i Determinacja",
+  "5e.SETTINGS.Ambitions": "Ambicje",
   "5e.Advancement.Characteristic": "Rozwinięto {characteristic} ({value})",
   "5e.Advancement.Skill": "Rozwinięto {skill} ({value})",
   "5e.Advancement.Talent": "Zdobyto {talent}",
