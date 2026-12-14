@@ -88,6 +88,7 @@
     "babele-register.js",
     "load-scripts-pl.js",
     "modules/name-compatibility.js",
+    "modules/career-name-compatibility.js",
     "modules/wom-embedded-compatibility.js",
     "modules/wom-formula-compatibility.js",
     "modules/spell-damage-compatibility.js",
